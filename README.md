@@ -21,6 +21,8 @@ macOS 14 or newer, Node 20.17 or newer, Xcode command line tools (for the native
 
 ## Documentation
 
+- [Project board review and manual movement / Scrum journal](docs/PROJECT_BOARD_MOVEMENT_LOG.md)
+
 [docs/README.md](docs/README.md) is the map. Start with the [user guide](docs/USER_GUIDE.md), the [architecture](docs/CORE_ARCHITECTURE.md) and the [technical design](docs/TECH_DESIGN.md); see [known issues](docs/KNOWN_ISSUES.md) and the [changelog](CHANGELOG.md).
 
 ## Quality gates

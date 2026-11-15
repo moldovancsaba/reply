@@ -23,6 +23,8 @@ Reply Core is a local-first unified inbox for macOS. These are its documents, by
 
 ## Understand and change it
 
+- [Project board review and manual movement / Scrum journal](PROJECT_BOARD_MOVEMENT_LOG.md)
+
 | Document | For |
 |---|---|
 | [CORE_ARCHITECTURE.md](CORE_ARCHITECTURE.md) | Components, runtime flow, who owns which file, conventions |

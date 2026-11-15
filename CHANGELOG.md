@@ -4,6 +4,8 @@ All notable changes to Reply Core. The format follows [Keep a Changelog](https:/
 
 ## [0.3.0] - 2026-10-22
 
+Documentation review, 2026-11-15: added the read-only Project 7 / issue review and manual owner movement journal. No board or product behavior changed; macOS release acceptance was not repeated by this documentation review.
+
 Sending grows up (files through Messages and Mail, WhatsApp sends confirmed in WhatsApp's own data, the focus handed back to your app), people get photos and duplicate suggestions, the browser tests also run in Safari's engine and on GitHub for every pull request, and what that and a first real-send test found is fixed.
 
 ### Added
