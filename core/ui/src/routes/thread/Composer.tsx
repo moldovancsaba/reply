@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Anchor, BodyText, CardTitle, GdsBox, GdsInline, GdsStack, InlineAlert, MetadataText, Radio, SemanticButton, StateBlock, Select, Switch, Textarea, TextInput, useGdsToasts } from "@sovereignsquad/gds";
+import { Anchor, BodyText, CardTitle, ConfirmDialog, GdsBox, GdsInline, GdsStack, InlineAlert, MetadataText, Radio, SemanticButton, StateBlock, Select, Switch, Textarea, TextInput, useGdsToasts } from "@sovereignsquad/gds";
 import { fetchJson, type ApiError } from "../../api/client";
 import type { Channel, Contact } from "../../api/types.gen";
 import { CHANNEL_LABEL } from "../../lib/time";
-import { ConfirmPanel } from "../../components/ConfirmPanel";
 import { recoverySteps } from "../sources/viewModel";
 import { clearDraft, loadDraft, saveDraft } from "./draftStore";
 import { DraftPanel } from "./DraftPanel";
@@ -56,6 +55,7 @@ export function Composer({ contact, lastChannel, lastEmailSubject }: { contact: 
   const [saved, setSaved] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const alert = useRef<HTMLDivElement>(null);
+  const sendAlert = useRef<HTMLDivElement>(null);
 
   // the default follows the newest message until the person chooses (or a draft already chose)
   const chosen = useRef(draft !== null);
@@ -68,6 +68,7 @@ export function Composer({ contact, lastChannel, lastEmailSubject }: { contact: 
   }, [text, channel, contact.id]);
 
   useEffect(() => { if (error) alert.current?.focus(); }, [error]);
+  useEffect(() => { if (sendError) sendAlert.current?.focus(); }, [sendError]);
 
   if (channels.length === 0 || !channel) {
     return (
@@ -201,14 +202,13 @@ export function Composer({ contact, lastChannel, lastEmailSubject }: { contact: 
       <MetadataText>{saved ? "Draft saved" : " "}</MetadataText>
       <DraftPanel contactId={contact.id} channel={channel} composerText={text} onInsert={(t) => { setText(t); window.setTimeout(() => area.current?.focus(), 0); }} />
       {error ? (
-        <div ref={alert} tabIndex={-1}>
-          <InlineAlert severity="error" title="Nothing was opened" message={errorText(error as ApiError)} action={status === "error" && error.code !== "text_empty" && (error as ApiError).retryable ? <SemanticButton action="refresh" label="Try again" onClick={() => void open()} /> : undefined} />
-        </div>
+          <InlineAlert ref={alert} focusable severity="error" title="Nothing was opened" message={errorText(error as ApiError)} action={status === "error" && error.code !== "text_empty" && (error as ApiError).retryable ? <SemanticButton action="refresh" label="Try again" onClick={() => void open()} /> : undefined} />
       ) : null}
       {canSend && channel === "email" ? <TextInput label="Subject" maxLength={300} value={subject} onChange={(e: React.ChangeEvent<HTMLInputElement>) => { subjectTouched.current = true; setSubject(e.currentTarget.value); }} /> : null}
       {sendError ? (
-        <div tabIndex={-1} ref={(el) => el?.focus()}>
           <InlineAlert
+            ref={sendAlert}
+            focusable
             severity="error"
             title={sendError.code === "whatsapp_wrong_chat" ? "The message went to a different chat" : sendError.code === "send_timeout" || sendError.code === "send_unconfirmed" || (sendError.code === "already_attempted" && /may already/.test(sendError.message)) ? "The message may have been sent" : "The message was not sent"}
             message={sendError.message}
@@ -228,7 +228,6 @@ export function Composer({ contact, lastChannel, lastEmailSubject }: { contact: 
               </GdsStack>
             }
           />
-        </div>
       ) : null}
       <BodyText>
         {canSend
@@ -241,15 +240,15 @@ export function Composer({ contact, lastChannel, lastEmailSubject }: { contact: 
         <SemanticButton action="copy" label="Copy text" variant="default" disabled={text.trim() === ""} onClick={() => void copy()} />
       </GdsInline>
       {canSend ? <Switch label="Ask me before sending" checked={confirmBefore} onChange={(e: React.ChangeEvent<HTMLInputElement>) => toggleConfirm(e.currentTarget.checked)} /> : null}
-      <ConfirmPanel id="send-confirm" opened={confirming} title="Send this message?" confirmLabel="Send" loading={sending} onConfirm={() => void doSend()} onClose={() => { if (!sending) setConfirming(false); }}>
+      <ConfirmDialog opened={confirming} title="Send this message?" isDanger={false} confirmLabel="Send" loading={sending} onConfirm={() => void doSend()} onClose={() => { if (!sending) setConfirming(false); }}>
         <GdsStack gap="sm">
           <BodyText>{`To ${contact.displayName} through ${CHANNEL_LABEL[channel]} (${target.label})`}</BodyText>
           {channel === "email" && subject ? <BodyText>{`Subject: ${subject}`}</BodyText> : null}
           <GdsStack gap="xs" aria-label="The message">{text.split("\n").filter((l) => l.trim()).map((l, i) => <BodyText key={i}>{l}</BodyText>)}</GdsStack>
-          {files.length > 0 ? <GdsStack component="ul" gap="xs" aria-label="Files that will be sent">{files.map((f) => <li key={f.id}><BodyText>{`${f.name} (${sizeLabel(f.size)})`}</BodyText></li>)}</GdsStack> : null}
+          {files.length > 0 ? <GdsStack component="ul" gap="xs" aria-label="Files that will be sent">{files.map((f) => <GdsBox component="li" key={f.id}><BodyText>{`${f.name} (${sizeLabel(f.size)})`}</BodyText></GdsBox>)}</GdsStack> : null}
           <MetadataText>It is sent now and cannot be taken back.</MetadataText>
         </GdsStack>
-      </ConfirmPanel>
+      </ConfirmDialog>
     </GdsStack>
   );
 }

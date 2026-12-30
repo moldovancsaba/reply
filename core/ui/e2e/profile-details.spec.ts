@@ -44,7 +44,7 @@ test("details you add are saved on this Mac, validated, and survive a reload", a
   await page.getByLabel("LinkedIn address").fill("https://www.linkedin.com/in/anna");
   await page.getByLabel("Intro").fill("Met at the design fair.\nLikes email.");
   await save.click();
-  await expect(page.getByText("Profile saved.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent notifications" }).getByText("Profile saved.")).toBeVisible();
   await expect(profile(page).getByText("Designer at Acme Ltd")).toBeVisible();
   await expect(profile(page).getByText("Client", { exact: true }).first()).toBeVisible();
   await expect(profile(page).getByRole("link", { name: "LinkedIn profile" })).toHaveAttribute("href", "https://www.linkedin.com/in/anna");

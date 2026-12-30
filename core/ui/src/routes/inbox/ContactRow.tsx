@@ -31,7 +31,7 @@ export function ContactRow({ contact, selected }: { contact: ContactListItem; se
         >
           {/* a row, not a 12-column grid: in a narrow list column 2 of 12 was thinner than the 40 px avatar and it overlapped the name */}
           <GdsInline gap="sm" align="start" wrap="nowrap">
-            <GdsBox aria-hidden="true" style={{ flexShrink: 0 }}><GdsGeneratedAvatar name={contact.displayName} size={40} /></GdsBox>
+            <GdsBox aria-hidden="true" minWidth="content"><GdsGeneratedAvatar name={contact.displayName} size="md" /></GdsBox>
             <GdsStack gap="xs" minWidth="zero">
               <BodyText>{contact.displayName}</BodyText>
               {preview ? <MetadataText>{preview.length > 140 ? `${preview.slice(0, 140)}…` : preview}</MetadataText> : null}

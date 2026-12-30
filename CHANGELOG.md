@@ -2,6 +2,13 @@
 
 All notable changes to Reply Core. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). Each release's version is in `core/package.json` and `core/ui/package.json`; `node core/scripts/audit.js` checks that this file's newest release matches.
 
+## [Unreleased]
+
+### Changed
+- **The UI uses the General Design System 7.18.0** (was 6.8.0) and is checked by `gds-compliance` in `npm run verify`, with no exceptions. The local skip link, confirmation panel, notice list, file input, photo element and media-query helper are gone; GDS supplies them. All brand choices are in `src/theme/replyTheme.ts`.
+- Notices (sent, saved, merged) show at the top end of the window instead of above the page, so they are visible wherever you have scrolled to.
+- Alerts, status badges and channel badges have a visible tint; letter avatars are darker so the letter is readable.
+
 ## [0.3.0] - 2026-10-22
 
 Sending grows up (files through Messages and Mail, WhatsApp sends confirmed in WhatsApp's own data, the focus handed back to your app), people get photos and duplicate suggestions, the browser tests also run in Safari's engine and on GitHub for every pull request, and what that and a first real-send test found is fixed.

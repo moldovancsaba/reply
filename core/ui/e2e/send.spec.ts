@@ -42,7 +42,7 @@ test("Send asks first, shows exactly what goes to whom, and nothing is sent unti
 
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Send", exact: true }).dblclick();
-  await expect(page.getByText("Sent through Messages to +36301234567.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent notifications" }).getByText("Sent through Messages to +36301234567.")).toBeVisible();
   await expect.poll(() => sentLog().length).toBe(1);
   expect(sentLog()[0]).toMatchObject({ channel: "imessage", handle: "+36301234567", text });
   await expect(area(page)).toHaveValue("");
@@ -96,7 +96,7 @@ test("a macOS permission problem is explained step by step, with a way to ask fo
   await expect(area(page)).toHaveValue("Keep me");
   await alert.getByRole("button", { name: "Allow {reply} to send" }).click();
   await expect.poll(() => consent).toBe(1);
-  await expect(page.getByText("Look for a macOS window.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent notifications" }).getByText("Look for a macOS window.")).toBeVisible();
   await expectAccessibleNow(page, "send permission error");
 });
 
@@ -139,7 +139,7 @@ test("a lost answer keeps the attempt id: asking again replays it instead of sen
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Send", exact: true }).click();
   await page.getByRole("alert").filter({ hasText: "was not sent" }).getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByText("Sent through Messages to +36301234567.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent notifications" }).getByText("Sent through Messages to +36301234567.")).toBeVisible();
   expect(ids[0]).toBe(ids[1]);
   expect(sentLog(), "one message, however often it was asked for").toHaveLength(1);
 });
@@ -169,7 +169,7 @@ test.describe("sending turned off", () => {
 
 test("attach files: picked, listed, removable, shown in the confirmation, sent with the message", async ({ page }) => {
   await open(page);
-  const files = page.getByLabel("Choose files to attach");
+  const files = page.locator("input[type=file]");
   await files.setInputFiles([
     { name: "photo.png", mimeType: "image/png", buffer: Buffer.alloc(2048, 1) },
     { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") },
@@ -188,7 +188,7 @@ test("attach files: picked, listed, removable, shown in the confirmation, sent w
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("list", { name: "Files that will be sent" })).toContainText("photo.png (2 KB)");
   await dialog.getByRole("button", { name: "Send", exact: true }).click();
-  await expect(page.getByText("Sent through Messages to +36301234567.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent notifications" }).getByText("Sent through Messages to +36301234567.")).toBeVisible();
   await expect.poll(() => sentLog().length).toBe(1);
   expect(sentLog()[0]).toMatchObject({ channel: "imessage", text: "", attachments: [{ name: "photo.png", size: 2048, exists: true }] });
   await expect(page.getByRole("list", { name: "Attached files" })).toHaveCount(0);

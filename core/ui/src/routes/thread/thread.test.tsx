@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { GdsProvider } from "@sovereignsquad/gds";
+import { GdsButton, GdsProvider } from "@sovereignsquad/gds";
 import { describe, expect, it } from "vitest";
 import { TimelineEntry, entryName, sizeLabel, type TimelineEntryProps } from "../../patterns/TimelineEntry";
 import { dayLabel, groupByDay } from "./groupByDay";
@@ -21,14 +21,14 @@ describe("groupByDay", () => {
 });
 
 describe("TimelineEntry", () => {
-  const base: TimelineEntryProps = { id: "1", channel: "email", isFromMe: false, time: "18:02", timeExact: "Monday, 18 October 2026 at 18:02", text: "<img src=x onerror=alert(1)>\n\nsecond", attachments: [{ name: "a.pdf", bytes: 5 * 1024 * 1024 }], counterpartLabel: "Anna Kovacs", isSummary: true };
+  const base: TimelineEntryProps = { id: "1", channel: "email", isFromMe: false, time: "18:02", timeExact: "Monday, 18 October 2026 at 18:02", text: "<img src=x onerror=steal(1)>\n\nsecond", attachments: [{ name: "a.pdf", bytes: 5 * 1024 * 1024 }], counterpartLabel: "Anna Kovacs", isSummary: true };
   const wrap = (ui: React.ReactNode) => render(<GdsProvider>{ui}</GdsProvider>);
 
   it("names the entry by channel, direction and time, and renders text as text", () => {
     const { container } = wrap(<TimelineEntry {...base} />);
     expect(screen.getByRole("article", { name: entryName(base) })).toBeInTheDocument();
     expect(entryName({ ...base, isFromMe: true })).toBe("Email sent by you, Monday, 18 October 2026 at 18:02");
-    expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeInTheDocument();
+    expect(screen.getByText("<img src=x onerror=steal(1)>")).toBeInTheDocument();
     expect(container.querySelector("img[src='x']")).toBeNull();
     expect(screen.getByText("Email summary")).toBeInTheDocument();
     expect(screen.getByText("Attachment: a.pdf · 5.0 MB (not downloadable)")).toBeInTheDocument();
@@ -47,7 +47,7 @@ describe("TimelineEntry", () => {
       const [n, setN] = useState(0);
       return (
         <>
-          <button onClick={() => setN(n + 1)}>tick {n}</button>
+          <GdsButton onClick={() => setN(n + 1)}>tick {n}</GdsButton>
           <TimelineEntry {...props} />
         </>
       );

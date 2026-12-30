@@ -95,7 +95,7 @@ test("a blocked source is called out above the list", async ({ page }) => {
   });
   await page.goto(`${svc.url}/inbox`);
   await expect(page.getByText("iMessage: needs your attention")).toBeVisible();
-  await expect(page.getByRole("alert")).toContainText("may be missing");
+  await expect(page.getByRole("status").filter({ hasText: "may be missing" })).toBeVisible();
 });
 
 test("desktop shows list and detail side by side; phone shows the list, then the detail with a way back", async ({ page }) => {

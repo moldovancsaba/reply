@@ -15,7 +15,7 @@ The app lives in [`core/ui`](../core/ui/README.md) and is built **exclusively** 
 
 | Part | Contract |
 |---|---|
-| Skip link | first tab stop on every page ("Skip to content"), moves focus to `#main-content` (tabindex `-1`) |
+| Skip link | the one `DiscoveryShell` renders: first tab stop on every page ("Skip to main content"), moves focus to `main` |
 | Header | product name and a health badge: "Running vX" when the service answers, "Not running" after two failed checks |
 | Sidebar | `SidebarNav` "Reply Core" with Inbox (`/inbox`, also active on `/inbox/:contactId`), Search (`/search`), Sources (`/sources`); real `<a href>` links, `aria-current="page"` on the active one; modified clicks open a new tab |
 | Service unreachable | a GDS `InlineAlert` (severity error, `role="alert"`) "Reply Core is not running" with a Retry now action; the page content stays visible. It clears by itself when the service answers. |
@@ -33,15 +33,12 @@ The service hosts the build (`core/src/server.js`): `index.html` is `no-cache`, 
 
 ## Theme and the accessibility findings
 
-The app uses the GDS default theme with two corrections in `src/theme/replyTheme.ts`, applied through `createPublicBrandTheme({ overrides })`. They exist because the GDS accessibility gate (axe-core in Chrome, GDS 6.8.0) fails the default theme:
+The app uses the GDS default theme with the choices in `src/theme/replyTheme.ts` ([DESIGN_SYSTEM.md](DESIGN_SYSTEM.md#theme)). Two of them exist because the accessibility gate (axe-core in Chrome, GDS 7.18.0) fails the default theme in light mode:
 
 | What | Default | Reply theme |
 |---|---|---|
-| Dimmed text (PageHeader and StateBlock descriptions), light | gray-6 `#868e96` on white = 3.3:1 | `#4b5563` = 7.6:1 (also passes on the tinted message panels) |
-| Dimmed text, dark | dark-2 `#828282` on `#242424` = 4.0:1 | `#c1c2c5` (passes on the tinted panels) |
-| Active navigation label | violet-6 `#7950f2` on its tint = 4.3:1 | primary shade 7 in light mode |
-
-All GDS presets I tried (`high-contrast`, `colorblind-safe`, `royal`, `skyline`, ...) fail the same dimmed-text check, so the findings were filed as [general-design-system#944](https://github.com/sovereignsquad/general-design-system/issues/944) (together with a documentation trap in the accessibility package, below). Remove the overrides when GDS ships defaults that pass.
+| Secondary text on the violet panel of the open conversation | `#64748b` on `#f3f0ff` = 4.2:1 | `#475569` |
+| Links and Dismiss on tinted alerts and notifications | violet-6 | primary shade 8, `#6741d9` |
 
 Known, not failing: GDS `StateBlock` renders its title as an `h3`, which axe reports as a moderate heading-order warning after the page's `h1`. The gate fails on serious and critical findings.
 
@@ -59,12 +56,12 @@ For a state reached by interaction (the 375 px drawer, the service-down alert) u
 
 - **URL is the state:** `?q=anna&channel=email`. Typing is debounced 250 ms and replaces the history entry; a channel change adds one (Back undoes it). Unknown channels fall back to "All"; the search is capped at 200 characters.
 - **New messages:** a row shows "N new" (messages received since you last had the conversation open); the conversation is marked seen about 0.8 s after its newest message is on screen (not while "N new messages" is waiting below the fold), and the list refreshes.
-- **Row:** a flex row (fixed 40 px avatar, then the text; a 12-column grid made the avatar column thinner than the avatar in the narrow list column of the three-column layout) and a link to `/inbox/:id`. Its accessible name is its visible text (name, relative time, preview, channel, per-channel counts) so the label always matches what is shown; the avatar is decorative. The time is a `<time dateTime title>` with the full date on hover.
+- **Row:** a flex row (fixed-size avatar, then the text; a 12-column grid made the avatar column thinner than the avatar in the narrow list column of the three-column layout) and a link to `/inbox/:id`. Its accessible name is its visible text (name, relative time, preview, channel, per-channel counts) so the label always matches what is shown; the avatar is decorative. The time is a `<time dateTime title>` with the full date on hover.
 - **States:** loading, empty with no filters ("No conversations yet", link to Sources), empty with filters ("No conversations match", Clear filters), error (message plus the request reference, Try again), load-more in progress and load-more failure. A source that is blocked or in error is named above the list (`SourceNotice`, from `/api/status`) so a short list is not mistaken for "no messages".
 - **Layout:** From 80 em wide (the sidebar takes about 14 rem): list (3 of 12 columns), conversation (5) and profile (4) side by side; with the profile column hidden, 4 and 8. From 62 em to 80 em (tablet): list (5) and conversation (7), and the profile page replaces the conversation. Each in its own scrolling pane (`OverflowContainer`), so the list stays in view while a long conversation is read; each conversation is a bordered card (selected = tinted) and each message an `AccentPanel` (received grey, sent violet); below 62 em only the list, or only the detail with a "Back to conversations" link. The layout switch is a `matchMedia` hook, so exactly one tree is in the DOM.
 - **Detail pane:** the thread timeline (next section).
 
-GDS notes found while building it: `GdsSplit` never splits (its inline `grid-template-columns` beats its own media query), so a `GdsColumnGrid` is used; `SemanticButton` takes its text from the `label` prop, not children; `GdsBox` has no `role` prop and `Text` components neither.
+GDS notes found while building it: `SemanticButton` takes its text from the `label` prop, not children.
 
 ## Thread timeline
 
@@ -74,7 +71,7 @@ GDS notes found while building it: `GdsSplit` never splits (its inline `grid-tem
 
 | Part | Rule |
 |---|---|
-| Container | `role="log"` named "Messages with {name}" (a tiny local component, because GDS layout primitives take no `role`) |
+| Container | `role="log"` named "Messages with {name}" |
 | Entry | `<article>` named "{Channel} from {name}, {full date and time}" or "{Channel} sent by you, ...". Direction: received on the leading side, sent on the trailing side, plus the words "You" / the name |
 | Channel | `GdsBadge` with icon and text, never colour alone |
 | Email | the subject as a label line; "Email summary" when `isSummary` (the text is Mail's stored summary) |
@@ -88,7 +85,7 @@ GDS notes found while building it: `GdsSplit` never splits (its inline `grid-tem
 
 **Promotion:** `TimelineEntry` is a candidate GDS pattern (person-to-person, channel-aware message entry); requested in [general-design-system#945](https://github.com/sovereignsquad/general-design-system/issues/945) (item 11), together with the GDS defects found while building these screens (items 1 to 10: `GdsSplit`, `ConfirmDialog`, toast renderer, `SearchableSelect`, ...).
 
-GDS notes: `GdsInline` with `justify` end/start collapsed the entry to about 8 px at 375 px width, so alignment uses a 12-column `GdsColumnGrid`; `SectionTitle`/`CardTitle` set the heading level with `order`, not `component`; `GdsBox` takes no `id` (a plain wrapper `div` carries the anchor id).
+GDS notes: `GdsInline` with `justify` end/start collapsed the entry to about 8 px at 375 px width, so alignment uses a 12-column `GdsColumnGrid`; `SectionTitle`/`CardTitle` set the heading level with `order`, not `component`.
 
 ## Contact profile
 
@@ -114,9 +111,9 @@ Everything you write stays on this Mac, is validated by the service (lengths, a 
 - **Undo:** from the notice (it opens the profile with `?undo=<merge id>`, which opens the undo confirmation) and from **Merge history** (newest first; merges not yet undone have an Undo button; undone ones say "undone"). Undo always asks first, naming both people. A conflict (an earlier merge must be undone first) is explained in the dialog.
 - **Empty history:** "No merges yet." is plain text, not an error.
 
-Local components added because GDS lacks them (or has a defect, see below): `src/components/ConfirmPanel.tsx` (a `GdsDialog` with Cancel and a labelled confirm button) and `src/shell/Notices.tsx` (shows the GDS notification provider's active notices as inline alerts: success is a polite status, errors are alerts; GDS only ships a full "Notifications" panel). `App.tsx` wraps the routes in `GdsToastProvider` and `OverlayManagerProvider`.
+Confirmations use the GDS `ConfirmDialog`. Notices are GDS notifications (`useGdsToasts`), shown by the provider at the top end of the window; each has a Dismiss button and success notices close by themselves. `App.tsx` wraps the routes in `GdsToastProvider` and `OverlayManagerProvider`.
 
-GDS findings: `ConfirmDialog` renders an unnamed close button (axe `button-name`, critical) and cannot relabel its confirm button, so `GdsDialog` is used; `GdsDialog` needs an `OverlayManagerProvider` (without it the screen crashes); `SearchableSelect`'s `ariaLabel` must contain its visible text (axe `label-content-name-mismatch`), so none is set and the placeholder is descriptive; dialogs fade in, so contrast checks must wait for the transition.
+GDS findings: `GdsDialog` needs an `OverlayManagerProvider` (without it the screen crashes); `SearchableSelect`'s `ariaLabel` must contain its visible text (axe `label-content-name-mismatch`), so none is set and the placeholder is descriptive; dialogs fade in, so contrast checks must wait for the transition.
 
 ## Search
 
@@ -189,4 +186,4 @@ Each panel also shows the message count, "Last success ...", the next check and,
 
 ## Budget and checks
 
-`npm run check:bundle` fails if the JavaScript exceeds 250 KB gzipped (currently about 242 KB, almost all of it the shared design-system chunk).
+`npm run check:bundle` fails if the JavaScript exceeds 250 KB gzipped (currently about 249.5 KB, almost all of it the shared design-system chunk).

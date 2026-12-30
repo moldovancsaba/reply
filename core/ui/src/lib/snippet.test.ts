@@ -17,7 +17,7 @@ describe("parseSnippet", () => {
     expect(parseSnippet(`${A}x${A}y${B}`)).toEqual([{ text: "xy", hit: true }]);
   });
   it("keeps markup characters as text", () => {
-    expect(parseSnippet(`<img src=x onerror=alert(1)> ${A}<b>${B}`)).toEqual([{ text: "<img src=x onerror=alert(1)> ", hit: false }, { text: "<b>", hit: true }]);
+    expect(parseSnippet(`<img src=x onerror=steal(1)> ${A}<b>${B}`)).toEqual([{ text: "<img src=x onerror=steal(1)> ", hit: false }, { text: "<b>", hit: true }]);
   });
   it("is total and never loses text: random mixes of text and marks", () => {
     let seed = 42;

@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { BodyText, GdsBox, CardTitle, GdsInline, GdsRelativeTime, GdsStack, InlineAlert, MetadataText, SearchableSelect, SemanticButton, useGdsToasts } from "@sovereignsquad/gds";
+import { BodyText, ConfirmDialog, GdsBox, CardTitle, GdsInline, GdsRelativeTime, GdsStack, InlineAlert, MetadataText, SearchableSelect, SemanticButton, useGdsToasts } from "@sovereignsquad/gds";
 import { dismissDuplicate, mergeContacts, useDuplicates, mergeErrorText, unmergeContacts, useMerges, type MergeHistoryItem } from "../../api/queries";
 import { fetchJson, type ApiError } from "../../api/client";
 import type { ContactList, ContactListItem } from "../../api/types.gen";
-import { ConfirmPanel } from "../../components/ConfirmPanel";
 import { exactLabel, relativeParts } from "../../lib/time";
 
 
@@ -152,8 +151,8 @@ export function MergeSection({ contactId, name }: { contactId: string; name: str
         )}
       </GdsStack>
 
-      <ConfirmPanel
-        id="merge-confirm"
+      <ConfirmDialog
+        isDanger={false}
         opened={source !== null}
         onClose={() => { if (!submitting) { setSource(null); setError(null); } }}
         onConfirm={() => void confirmMerge()}
@@ -168,10 +167,10 @@ export function MergeSection({ contactId, name }: { contactId: string; name: str
             {error ? <InlineAlert severity="error" title="The merge did not happen" message={mergeErrorText(error)} /> : null}
           </GdsStack>
         ) : null}
-      </ConfirmPanel>
+      </ConfirmDialog>
 
-      <ConfirmPanel
-        id="undo-confirm"
+      <ConfirmDialog
+        isDanger={false}
         opened={fromHistory !== null}
         onClose={() => { if (!submitting) closeUndo(); }}
         onConfirm={() => void confirmUndo()}
@@ -185,7 +184,7 @@ export function MergeSection({ contactId, name }: { contactId: string; name: str
             {undoError ? <InlineAlert severity="error" title="The undo did not happen" message={mergeErrorText(undoError)} /> : null}
           </GdsStack>
         ) : null}
-      </ConfirmPanel>
+      </ConfirmDialog>
     </GdsStack>
   );
 }
