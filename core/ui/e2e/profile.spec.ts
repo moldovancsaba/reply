@@ -36,6 +36,7 @@ test("profile column lists handles; merge needs a confirmation, sends one reques
   await expect(page).toHaveURL(/\/inbox\/[^/]+$/);
   await expect(rows(page)).toHaveCount(1);
   await expect(page.getByRole("region", { name: "Recent notifications" }).getByText("Merged anna@example.com into +36301234567.")).toBeVisible();
+  await expect(dialog, "the merge dialog closes").toHaveCount(0);
 
   // undo from the toast: it leads to its own confirmation
   await page.getByRole("region", { name: "Recent notifications" }).getByRole("button", { name: "Undo" }).click();
