@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { Anchor, CardTitle, ChoiceChip, GdsBox, GdsInline, GdsStack, InlineAlert, MetadataText, SectionTitle, SemanticButton, StateBlock } from "@sovereignsquad/gds";
@@ -12,11 +12,6 @@ import { groupByDay } from "./groupByDay";
 const CHANNELS = ["all", "imessage", "email", "whatsapp"] as const;
 type Filter = (typeof CHANNELS)[number];
 const CONNECTORS: Record<Channel, string[]> = { imessage: ["imessage"], email: ["apple-mail", "imap"], whatsapp: ["whatsapp"] };
-
-// GDS layout primitives take no `role`; this renders the log landmark the timeline needs.
-const LogRegion = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function LogRegion(props, ref) {
-  return <div ref={ref} role="log" {...props} />;
-});
 
 const timeOf = (iso: string) => new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(new Date(iso));
 
@@ -136,12 +131,12 @@ export function ThreadPane({ contactId, profile }: { contactId: string; profile:
         ) : <MetadataText>Start of the conversation</MetadataText>}
         {thread.isFetchNextPageError ? <InlineAlert severity="error" title="Earlier messages could not be loaded" action={<SemanticButton action="refresh" label="Try again" onClick={() => void thread.fetchNextPage()} />} /> : null}
         {thread.isRefetchError && !thread.isFetchNextPageError ? <InlineAlert severity="warning" title="Could not check for new messages" message="Showing what was loaded before." /> : null}
-        <GdsStack component={LogRegion} aria-label={`Messages with ${name}`} gap="md">
+        <GdsStack role="log" aria-label={`Messages with ${name}`} gap="md">
           {items.map((it) =>
             it.type === "day" ? (
               <CardTitle key={`d-${it.key}`}>{it.label}</CardTitle>
             ) : (
-              <div key={it.message.id} id={`msg-${it.message.id}`}>
+              <GdsBox key={it.message.id} id={`msg-${it.message.id}`}>
                 <TimelineEntry
                   id={it.message.id}
                   channel={it.message.channel}
@@ -154,13 +149,13 @@ export function ThreadPane({ contactId, profile }: { contactId: string; profile:
                   attachments={it.message.attachments}
                   counterpartLabel={it.message.senderName ?? it.message.sender ?? name}
                 />
-              </div>
+              </GdsBox>
             ),
           )}
         </GdsStack>
         <GdsBox component="output">{pendingNew > 0 ? `${pendingNew} new ${pendingNew === 1 ? "message" : "messages"}` : ""}</GdsBox>
         {pendingNew > 0 ? <SemanticButton action="refresh" label={`${pendingNew} new ${pendingNew === 1 ? "message" : "messages"}`} onClick={toBottom} /> : null}
-        <div ref={bottom} />
+        <GdsBox ref={bottom} />
       </GdsStack>
     );
   }

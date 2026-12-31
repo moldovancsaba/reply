@@ -18,10 +18,10 @@ function Steps({ steps }: { steps: RecoveryStep[] | undefined }) {
   return (
     <GdsStack component="ol" gap="xs" aria-label="What to do">
       {list.map((s) => (
-        <li key={s.order}>
+        <GdsBox component="li" key={s.order}>
           <BodyText>{s.text}</BodyText>
           {s.href ? <Anchor href={s.href}>{s.linkLabel}</Anchor> : null}
-        </li>
+        </GdsBox>
       ))}
     </GdsStack>
   );
@@ -65,13 +65,13 @@ function SourcePanel({ c, busy, onSync, onRecheck, rechecking }: { c: ConnectorS
         {(c.accounts ?? []).length > 0 ? (
           <GdsStack component="ul" gap="xs" aria-label={`${c.label} accounts`}>
             {c.accounts!.map((a) => (
-              <li key={a.account}>
+              <GdsBox component="li" key={a.account}>
                 <GdsInline gap="sm" align="center">
                   <StatusBadge status={sourceView(a).tone} withIcon>{sourceView(a).label}</StatusBadge>
                   <BodyText>{a.account}</BodyText>
                   <MetadataText>{a.state === "ok" ? `${a.messagesTotal.toLocaleString("en-US")} messages` : a.message}</MetadataText>
                 </GdsInline>
-              </li>
+              </GdsBox>
             ))}
           </GdsStack>
         ) : null}

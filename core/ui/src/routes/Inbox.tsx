@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { Anchor, ChoiceChip, DataToolbar, GdsBox, GdsColumnGrid, GdsColumnGridItem, GdsInline, GdsStack, OverflowContainer, PageHeader, SemanticButton, StateBlock, TextInput } from "@sovereignsquad/gds";
-import { useMediaQuery } from "../lib/useMediaQuery";
+import { Anchor, ChoiceChip, DataToolbar, GdsBox, GdsColumnGrid, GdsColumnGridItem, GdsInline, GdsStack, OverflowContainer, PageHeader, SemanticButton, StateBlock, TextInput, useGdsBreakpoint, useGdsViewportFill } from "@sovereignsquad/gds";
 import { CHANNEL_LABEL } from "../lib/time";
 import { useProfile } from "../api/queries";
 import { ProfilePane } from "./profile/ProfilePane";
@@ -10,15 +9,15 @@ import { ConversationList } from "./inbox/ConversationList";
 import { SourceNotice } from "./inbox/SourceNotice";
 import { CHANNELS, useInboxQuery } from "./inbox/inboxQuery";
 
-// Side by side, each pane scrolls on its own so the list stays in view while a long conversation is read.
-const PANE_HEIGHT = "calc(100dvh - 9.5rem)";
-
 export default function Inbox() {
   const { contactId, section } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const wide = useMediaQuery("(min-width: 62em)"); // list | conversation
-  const huge = useMediaQuery("(min-width: 80em)"); // the sidebar takes about 14rem, so a third column needs this much room
+  const wide = useGdsBreakpoint("md"); // list | conversation
+  const huge = useGdsBreakpoint("xl"); // three columns: the theme sets this width
+  // Side by side, each pane scrolls on its own so the list stays in view while a long conversation is read.
+  const { ref: panes, height } = useGdsViewportFill({ enabled: wide });
+  const paneHeight = `calc(${height === undefined ? "var(--gds-viewport-height)" : `${height}px`} - var(--gds-space-panel-padding))`;
   const { query, draft, setSearch, setChannel, clear, clearSearch, active } = useInboxQuery();
 
   const list = (
@@ -55,7 +54,6 @@ export default function Inbox() {
   const profile = contactId ? <ProfilePane key={contactId} contactId={contactId} onBack={huge ? undefined : () => navigate(`/inbox/${contactId}`)} /> : null;
   const detail = section === "profile" && !huge ? profile : thread;
 
-  // GdsSplit's inline grid-template-columns beats its own media query, so it never splits; a 12-column grid does.
   return (
     <>
       <PageHeader title="Inbox" />
@@ -67,16 +65,16 @@ export default function Inbox() {
           </GdsStack>
         ) : list
       ) : (
-        <GdsColumnGrid columns={12} gap="lg">
+        <GdsColumnGrid ref={panes} columns={12} gap="lg">
           <GdsColumnGridItem span={showProfileColumn ? 3 : huge ? 4 : 5}>
-            <OverflowContainer maxHeight={PANE_HEIGHT} label="Conversations"><GdsBox padding="xs">{list}</GdsBox></OverflowContainer>
+            <OverflowContainer maxHeight={paneHeight} label="Conversations"><GdsBox padding="xs">{list}</GdsBox></OverflowContainer>
           </GdsColumnGridItem>
           <GdsColumnGridItem span={showProfileColumn ? 5 : huge ? 8 : 7}>
-            <OverflowContainer maxHeight={PANE_HEIGHT} label={detail === profile && profile ? "Profile" : "Conversation"}><GdsBox padding="xs">{detail}</GdsBox></OverflowContainer>
+            <OverflowContainer maxHeight={paneHeight} label={detail === profile && profile ? "Profile" : "Conversation"}><GdsBox padding="xs">{detail}</GdsBox></OverflowContainer>
           </GdsColumnGridItem>
           {showProfileColumn ? (
             <GdsColumnGridItem span={4}>
-              <OverflowContainer maxHeight={PANE_HEIGHT} label="Profile"><GdsBox padding="xs">{profile}</GdsBox></OverflowContainer>
+              <OverflowContainer maxHeight={paneHeight} label="Profile"><GdsBox padding="xs">{profile}</GdsBox></OverflowContainer>
             </GdsColumnGridItem>
           ) : null}
         </GdsColumnGrid>

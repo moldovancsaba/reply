@@ -10,7 +10,7 @@ const NotFound = lazy(() => import("./routes/NotFound"));
 
 export function App() {
   return (
-    <GdsToastProvider>
+    <GdsToastProvider viewport={{ position: "top-end" }}>
     <OverlayManagerProvider>
     <Routes>
       <Route element={<AppShell />}>

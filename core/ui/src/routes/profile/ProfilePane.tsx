@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Anchor, BodyText, GdsBadge, GdsBox, GdsGeneratedAvatar, GdsInline, GdsRelativeTime, GdsStack, InlineAlert, MetadataText, SectionPanel, SectionTitle, SemanticButton, StateBlock, Textarea, TextInput, useGdsToasts } from "@sovereignsquad/gds";
+import { Anchor, BodyText, ConfirmDialog, GdsBadge, GdsBox, GdsGeneratedAvatar, GdsInline, GdsRelativeTime, GdsStack, InlineAlert, MetadataText, SectionPanel, SectionTitle, SemanticButton, StateBlock, Textarea, TextInput, useGdsToasts } from "@sovereignsquad/gds";
 import { addNote, ApiFailure, deleteNote, saveProfile, useProfile } from "../../api/queries";
 import type { ApiError } from "../../api/client";
 import type { Channel, Profile } from "../../api/types.gen";
-import { ConfirmPanel } from "../../components/ConfirmPanel";
 import { CHANNEL_LABEL, exactLabel, relativeParts } from "../../lib/time";
 import { MergeSection } from "./MergeSection";
 
@@ -44,9 +43,7 @@ function Facts({ rows, label }: { rows: [string, React.ReactNode][]; label: stri
 
 // The address-book photo when there is one; the generated avatar when there is none or it cannot be shown.
 function Portrait({ p }: { p: Profile }) {
-  const [broken, setBroken] = useState(false);
-  if (p.hasPhoto && !broken) return <img src={`/api/contacts/${encodeURIComponent(p.id)}/photo`} alt="" width={64} height={64} style={{ borderRadius: "50%", objectFit: "cover" }} onError={() => setBroken(true)} />;
-  return <GdsGeneratedAvatar name={p.displayName} size={64} />;
+  return <GdsGeneratedAvatar name={p.displayName} src={p.hasPhoto ? `/api/contacts/${encodeURIComponent(p.id)}/photo` : undefined} size="xl" />;
 }
 
 function Header({ p }: { p: Profile }) {
@@ -240,12 +237,12 @@ function Notes({ p }: { p: Profile }) {
           ))}
         </GdsStack>
       )}
-      <ConfirmPanel id="delete-note" opened={doomed !== null} title="Delete this note?" confirmLabel="Delete note" loading={deleting} onConfirm={() => void remove()} onClose={() => { if (!deleting) setDoomed(null); }}>
+      <ConfirmDialog opened={doomed !== null} title="Delete this note?" confirmLabel="Delete note" loading={deleting} onConfirm={() => void remove()} onClose={() => { if (!deleting) setDoomed(null); }}>
         <GdsStack gap="xs">
           <BodyText>This permanently deletes the note. It cannot be undone.</BodyText>
           {doomed ? <MetadataText>{doomed.text.length > 160 ? `${doomed.text.slice(0, 160)}…` : doomed.text}</MetadataText> : null}
         </GdsStack>
-      </ConfirmPanel>
+      </ConfirmDialog>
     </GdsStack>
   );
 }

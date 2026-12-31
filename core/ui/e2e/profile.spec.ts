@@ -35,15 +35,16 @@ test("profile column lists handles; merge needs a confirmation, sends one reques
   expect(posts.filter((u) => u.endsWith("/merge"))).toHaveLength(1);
   await expect(page).toHaveURL(/\/inbox\/[^/]+$/);
   await expect(rows(page)).toHaveCount(1);
-  await expect(page.getByText("Merged anna@example.com into +36301234567.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent notifications" }).getByText("Merged anna@example.com into +36301234567.")).toBeVisible();
+  await expect(dialog, "the merge dialog closes").toHaveCount(0);
 
   // undo from the toast: it leads to its own confirmation
-  await page.getByRole("button", { name: "Undo" }).first().click(); // the notice comes before the page content
+  await page.getByRole("region", { name: "Recent notifications" }).getByRole("button", { name: "Undo" }).click();
   await expect(page).toHaveURL(/profile\?undo=/);
   await expect(page.getByRole("dialog")).toContainText("Make anna@example.com a separate contact again");
   await page.getByRole("dialog").getByRole("button", { name: "Undo merge" }).click();
   await expect(rows(page)).toHaveCount(2);
-  await expect(page.getByText("Undone: anna@example.com is a separate contact again.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent notifications" }).getByText("Undone: anna@example.com is a separate contact again.")).toBeVisible();
   const history = page.getByRole("list", { name: "Merge history" });
   await expect(history.getByRole("listitem")).toHaveCount(2);
   await expect(history).toContainText("Undid the merge");

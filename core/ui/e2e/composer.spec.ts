@@ -43,7 +43,7 @@ test("real handoff: recipient and app are visible first; the exact text is in th
   const url = (await opened(page))[0];
   expect(url.startsWith("sms:")).toBe(true);
   expect(decodeURIComponent(url.split("body=")[1])).toBe(text);
-  await expect(page.getByText("Opens Messages with your text. Reply Core does not send it.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent notifications" }).getByText("Opens Messages with your text. Reply Core does not send it.")).toBeVisible();
   await expect(page.getByText(/Press send there; the message will appear here after the next sync/)).toBeVisible();
   await expect(area(page)).toHaveValue("");
   await expect(area(page)).toBeFocused();
@@ -93,7 +93,7 @@ test("a double click sends one request; an empty message sends none and moves fo
   await openPhoneThread(page);
   await page.getByRole("button", { name: /^Open in Messages( instead)?$/ }).click();
   await expect(page.getByRole("alert")).toContainText("Write a message first.");
-  await expect(page.locator("div[tabindex='-1']:not(#main-content)").filter({ has: page.getByRole("alert") })).toBeFocused();
+  await expect(page.getByRole("alert")).toBeFocused();
   expect(posts).toEqual([]);
   await area(page).fill("Once");
   await page.getByRole("button", { name: /^Open in Messages( instead)?$/ }).dblclick();

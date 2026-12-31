@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { BodyText, GdsBox, GdsInline, GdsStack, InlineAlert, MetadataText, SemanticButton } from "@sovereignsquad/gds";
+import { useState } from "react";
+import { BodyText, GdsBox, GdsFileButton, GdsIcon, GdsInline, GdsStack, InlineAlert, MetadataText, SemanticButton } from "@sovereignsquad/gds";
 import { fetchJson, type ApiError } from "../../api/client";
 
 export type Attached = { id: string; name: string; size: number };
@@ -13,16 +13,14 @@ export const sizeLabel = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024)
 
 // Files for iMessage and Mail: each is uploaded when picked (waits in the service until sent, removed or an hour passes).
 export function Attachments({ files, onChange, disabled }: { files: Attached[]; onChange: (f: Attached[]) => void; disabled: boolean }) {
-  const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const pick = async (list: FileList | null) => {
-    if (!list || list.length === 0) return;
+  const pick = async (list: File[]) => {
     setError(null);
     setBusy(true);
     let next = files;
-    for (const file of Array.from(list)) {
+    for (const file of list) {
       if (next.length >= MAX_FILES) { setError(`At most ${MAX_FILES} files can be sent at once.`); break; }
       if (file.size > MAX_FILE_MB * 1024 * 1024) { setError(`${file.name} is over ${MAX_FILE_MB} MB.`); continue; }
       if (file.size === 0) { setError(`${file.name} is empty.`); continue; }
@@ -33,7 +31,6 @@ export function Attachments({ files, onChange, disabled }: { files: Attached[]; 
       onChange(next);
     }
     setBusy(false);
-    if (input.current) input.current.value = "";
   };
 
   const remove = async (f: Attached) => {
@@ -44,8 +41,7 @@ export function Attachments({ files, onChange, disabled }: { files: Attached[]; 
   return (
     <GdsStack gap="xs">
       <GdsBox>
-        <input ref={input} type="file" multiple hidden aria-label="Choose files to attach" onChange={(e) => void pick(e.currentTarget.files)} />
-        <SemanticButton action="add" label="Attach files" variant="default" loading={busy} disabled={disabled || busy || files.length >= MAX_FILES} onClick={() => input.current?.click()} />
+        <GdsFileButton multiple tone="neutral" variant="light" leftSection={<GdsIcon icon="Add" decorative />} loading={busy} disabled={disabled || busy || files.length >= MAX_FILES} onFiles={(list) => void pick(list)}>Attach files</GdsFileButton>
       </GdsBox>
       {error ? <InlineAlert severity="warning" title="A file was not attached" message={error} /> : null}
       {files.length > 0 ? (

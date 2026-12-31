@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "gdsVersion": "7.18.0",
+  "productArchetype": "admin",
+  "supportedEntryPoints": [
+    "@sovereignsquad/gds"
+  ],
+  "requiredContracts": [
+    "DiscoveryShell",
+    "PageHeader",
+    "StateBlock",
+    "ConfirmDialog",
+    "GdsToastProvider"
+  ],
+  "localAdapters": [],
+  "approvedExceptions": [],
+  "compliance": {
+    "documentationPaths": [
+      "README.md",
+      "../../docs/DESIGN_SYSTEM.md",
+      "../../docs/CORE_UI.md"
+    ],
+    "protectedSurfacePaths": [
+      "src"
+    ],
+    "strictMode": true,
+    "ignorePaths": [
+      "e2e/**"
+    ]
+  },
+  "migrationStatus": "governed",
+  "owner": "reply",
+  "lastReviewedAt": "2026-12-30"
+}

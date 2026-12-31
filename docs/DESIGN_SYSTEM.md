@@ -13,40 +13,39 @@ All user interface in Reply Core comes from the Sovereign Squad **General Design
 
 | Screen | GDS parts |
 |---|---|
-| Shell | `DiscoveryShell`, `SidebarNav*`, `GdsBadge`, `InlineAlert`, `SemanticButton` |
-| Inbox list | `DataToolbar`, `TextInput`, `ChoiceChip`, `AccentPanel` (cards), `Anchor`, `GdsGeneratedAvatar`, `GdsRelativeTime`, `GdsColumnGrid`, `OverflowContainer` |
+| Shell | `DiscoveryShell` (with its skip link), `SidebarNav*`, `GdsToastProvider` (notifications), `GdsBadge`, `InlineAlert`, `SemanticButton` |
+| Inbox list | `DataToolbar`, `TextInput`, `ChoiceChip`, `AccentPanel` (cards), `Anchor`, `GdsGeneratedAvatar`, `GdsRelativeTime`, `GdsColumnGrid`, `OverflowContainer`, `useGdsBreakpoint`, `useGdsViewportFill` |
 | Conversation | `AccentPanel` (message panels), `GdsBadge`, `CardTitle` (day headings), `SemanticButton`, `InlineAlert`, `StateBlock` |
 | Profile | `SectionPanel`, `TextInput`, `Textarea`, `StatusBadge`, `GdsGeneratedAvatar`, `SearchableSelect` |
 | Search | `TextInput`, `ChoiceChip`, `GdsRemovableTag`, `AccentPanel`, native `<mark>` for highlights |
 | Sources | `SectionPanel`, `StatusBadge`, `BannerNotice`, `InlineAlert`, `SemanticButton` |
-| Reply box | `Radio`, `Select`, `Textarea`, `Switch`, `SemanticButton`, `GdsDialog` |
+| Reply box | `Radio`, `Select`, `Textarea`, `Switch`, `SemanticButton`, `GdsFileButton`, `ConfirmDialog`, `GdsDialog` |
 
 ## Local parts (not in GDS)
 
 | Part | Where | Why |
 |---|---|---|
 | `TimelineEntry` | `core/ui/src/patterns/` | person-to-person, channel-aware message entry; proposed upstream (general-design-system#945, item 11) |
-| `ConfirmPanel` | `core/ui/src/components/` | a `GdsDialog` with Cancel and a labelled confirm button, because `ConfirmDialog` has an unnamed close button |
-| `Notices` | `core/ui/src/shell/` | renders the GDS notification provider's active notices as inline alerts (GDS only ships a full "Notifications" panel) |
-| `LogRegion`, `SkipLink`, `ErrorBoundary` | `core/ui/src/` | a `role="log"` wrapper (GDS layout parts take no `role`), the skip link, the error boundary |
+| `ErrorBoundary` | `core/ui/src/components/` | the React error boundary; it shows a GDS error `StateBlock` |
 
 ## Theme
 
-`core/ui/src/theme/replyTheme.ts` applies two accessibility corrections through `createPublicBrandTheme({ overrides })`: dimmed text darkened in light mode (`gray-6` `#4b5563`) and lightened in dark mode (`dark-2` `#c1c2c5`) so it passes contrast on the tinted message panels, and primary shade 7 in light mode for the active navigation label. Reported upstream as general-design-system#944. Remove the overrides when GDS defaults pass.
+`core/ui/src/theme/replyTheme.ts` is the only place with brand choices. It starts from the GDS default (`createPublicBrandTheme`) and sets `--gds-*` tokens: violet for the selected page, round avatars in violet and cyan, secondary text one slate step darker in light mode (4.5:1 on the violet message panels), primary shade 8 (4.5:1 for links and Dismiss on tinted alerts) and the `xl` breakpoint at 80em, where the Inbox shows its third column. No other file holds a colour, a size or a breakpoint value.
+
+`core/ui/gds-adoption.json` declares the adoption. `npm --prefix core/ui run gds` (part of `verify`) runs `gds-compliance check` with no approved exceptions. It skips `e2e/`, whose hostile-message samples contain `alert(1)` as text.
 
 ## Workarounds and findings (general-design-system#944, #945)
 
 | Finding | Workaround |
 |---|---|
-| `GdsSplit` never splits (its inline `grid-template-columns` beats its own media query) | `GdsColumnGrid` with `GdsColumnGridItem` spans |
-| `ConfirmDialog`: unnamed close button (axe `button-name`), fixed "Confirm" label | `GdsDialog` via `ConfirmPanel` |
 | `GdsDialog` throws without an `OverlayManagerProvider` | the provider wraps the routes in `App.tsx` |
-| toasts have no renderer | `Notices` |
 | `SearchableSelect`'s `ariaLabel` breaks axe label-in-name | no `ariaLabel`; a descriptive placeholder |
-| `GdsBox`/stacks/text accept neither `role` nor `id` | small wrapper components, `component="output"`/`"search"`, plain `div` for anchors |
+| `GdsBox` accepts no `tabIndex` | a plain `div` around the suggested reply, which takes focus |
 | `SemanticButton` takes its text from `label`, children are dropped | always pass `label` |
 | `GdsInline` with `justify` end/start collapsed a content-sized child at phone width | `GdsColumnGrid` spans |
 | no highlight component | native `<mark>` |
+| `GdsFileButton` takes no semantic action | the plus icon is set with `leftSection` |
+| `runGdsContrastGate` fails every button without a fill, the Dismiss of GDS's own notifications included | the test helper measures it with axe, dismisses the notification, then runs the gate |
 | `PageHeader` has no compact variant | the Inbox header has no subtitle |
 | `createGdsA11yTest` navigates by itself and silently passes without axe | init script plus an assertion that axe is present |
 

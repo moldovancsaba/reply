@@ -4,7 +4,7 @@ The Reply Core web app: React + TypeScript + Vite, built **only** from the Sover
 
 ## Install
 
-The GDS packages (`@sovereignsquad/gds`, `gds-a11y`, `gds-eslint-config` and their dependencies) are public on the npm registry, so `npm install` needs no token and no `.npmrc`. The lockfile pins version 6.8.0 with its integrity hashes.
+The GDS packages (`@sovereignsquad/gds`, `gds-a11y`, `gds-eslint-config` and their dependencies) are public on the npm registry, so `npm install` needs no token and no `.npmrc`. The lockfile pins version 7.18.0 with its integrity hashes.
 
 ```bash
 cd core/ui && npm ci
@@ -17,6 +17,7 @@ cd core/ui && npm ci
 | `npm run dev` | Vite dev server on :5173, proxying `/api` to the service on 45511 (add `REPLY_CORE_ALLOWED_ORIGINS=http://127.0.0.1:5173` to the service) |
 | `npm run build` | type-check and build to `dist/` (the service serves it) |
 | `npm run lint` | ESLint with `@sovereignsquad/gds-eslint-config` (no raw colours or sizes, no non-GDS UI imports) plus a rule that forbids importing `@mantine/*` directly |
+| `npm run gds` | `gds-compliance check` against `gds-adoption.json`, with no approved exceptions |
 | `npm test` | Vitest unit tests (API client, health polling, shell, inbox, thread, composer, drafting, profile, search and sources helpers) |
 | `npm run test:e2e` | Playwright against a real service: routing, keyboard, mobile, service down/up, and the GDS accessibility gate on every route in light and dark |
 | `npm run gen:api` | regenerates `src/api/types.gen.ts` from `../schema/*.json` (verify fails if it is stale) |
@@ -29,12 +30,12 @@ Playwright runs every spec twice: in the Google Chrome installed on your machine
 ```text
 src/main.tsx          GDS stylesheet (once, first), GdsProvider with the Reply theme, router, query client
 src/App.tsx           routes, toast and overlay providers
-src/theme/            the Reply theme (GDS default plus documented accessibility corrections)
-src/shell/            AppShell (DiscoveryShell, sidebar, health banner, notices, first-run redirect), nav destinations
+src/theme/            the Reply theme (GDS default plus the documented choices)
+src/shell/            AppShell (DiscoveryShell, sidebar, health banner, first-run redirect), nav destinations
 src/routes/           one lazy module per screen (inbox, thread, profile, search, sources sub-folders)
 src/patterns/         TimelineEntry, the local message-entry pattern composed from GDS parts
-src/components/       ErrorBoundary, SkipLink, ConfirmPanel
+src/components/       ErrorBoundary
 src/api/              fetch client (timeouts, error envelope), react-query hooks, generated response types
-src/hooks/, src/lib/  health polling; time formatting, snippets, throttling, media queries
+src/hooks/, src/lib/  health polling; time formatting, snippets, throttling
 e2e/                  Playwright specs, service launcher, fake Ollama, accessibility helper
 ```

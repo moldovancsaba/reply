@@ -6,7 +6,7 @@ let svc: Service;
 test.beforeAll(async () => { svc = await startService(); });
 test.afterAll(async () => { await svc.stop(); });
 
-const TAB_ORDER = ['a[href="#main-content"]', 'nav a[href="/inbox"]', 'nav a[href="/search"]', 'nav a[href="/sources"]'];
+const TAB_ORDER = ['a.gds-skip-link', 'nav a[href="/inbox"]', 'nav a[href="/search"]', 'nav a[href="/sources"]'];
 
 test("the service serves the app with a strict content security policy", async ({ request }) => {
   const r = await request.get(`${svc.url}/inbox/abc`, { headers: { accept: "text/html" } });
@@ -57,11 +57,11 @@ test("the skip link is the first tab stop and moves focus to the content", async
   await page.goto(`${svc.url}/inbox`);
   await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible(); // the first Tab only counts once the app has rendered (a slow runner got there late)
   await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab"); // Safari only tabs to every control with Option held (its own default)
-  const skip = page.getByRole("link", { name: "Skip to content" });
+  const skip = page.getByRole("link", { name: "Skip to main content" });
   await expect(skip).toBeFocused();
   await expect(skip).toBeVisible();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#main-content")).toBeFocused();
+  await expect(page.getByRole("main")).toBeFocused();
 });
 
 for (const scheme of ["light", "dark"] as const) {

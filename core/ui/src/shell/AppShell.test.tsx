@@ -57,9 +57,10 @@ describe("app shell", () => {
     await screen.findByRole("heading", { level: 1, name: "Inbox" });
     expect(screen.getAllByRole("main")).toHaveLength(1);
     const links = screen.getAllByRole("link");
-    expect(links[0]).toHaveTextContent("Skip to content");
-    expect(links[0]).toHaveAttribute("href", "#main-content");
-    expect(document.getElementById("main-content")).toHaveAttribute("tabindex", "-1");
+    expect(links[0]).toHaveTextContent("Skip to main content");
+    expect(links[0]).toHaveAttribute("href", `#${screen.getByRole("main").id}`);
+    await userEvent.setup().click(links[0]);
+    expect(screen.getByRole("main")).toHaveFocus();
   });
 
   it("shows the not-running banner after the service stops answering, and removes it when it returns", async () => {
